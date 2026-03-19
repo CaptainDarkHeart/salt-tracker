@@ -1,0 +1,15 @@
+# Sensor 1 — Days Since Last Refill
+# Name: Salt Days Since Refill
+# Entity: sensor.salt_days_since_refill
+{{ ((now() - states('input_datetime.salt_last_refill_date') | as_datetime | as_local).total_seconds() / 86400) | round(1) }}
+
+---
+
+# Sensor 2 — Days Remaining Until Next Refill
+# Name: Salt Days Remaining
+# Entity: sensor.salt_days_remaining
+{% set avg = states('input_number.salt_average_days') | float(38) %}
+{% set last = states('input_datetime.salt_last_refill_date') | as_datetime | as_local %}
+{% set elapsed = (now() - last).total_seconds() / 86400 %}
+{% set remaining = avg - elapsed %}
+{{ [remaining | round(1), 0] | max }}

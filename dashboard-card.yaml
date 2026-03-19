@@ -1,0 +1,19 @@
+# Add to the Utility Room dashboard grid section
+- type: custom:gauge-card-pro
+  entity: sensor.salt_days_remaining
+  name: Days Remaining
+  needle: true
+  gradient: true
+  min: 0
+  max: 45
+  gradient_resolution: 25
+  round: "off"
+  segments:
+    - pos: 0
+      color: red
+    - pos: 3
+      color: "#FFA500"
+    - pos: 5
+      color: rgb(255, 255, 0)
+    - pos: 15
+      color: var(--green-color)

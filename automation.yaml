@@ -1,0 +1,37 @@
+alias: Tag Salt Refill is scanned
+description: ""
+triggers:
+  - trigger: tag
+    tag_id: salt_refill_nfc
+conditions: []
+actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.salt_average_days
+    data:
+      value: >
+        {% set count = states('input_number.salt_refill_count') | int(0) %}
+        {% set old_avg = states('input_number.salt_average_days') | float(38) %}
+        {% set last = states('input_datetime.salt_last_refill_date') | as_datetime | as_local %}
+        {% set days_since = (now() - last).total_seconds() / 86400 %}
+        {% if count == 0 %}
+          38
+        {% else %}
+          {{ ((old_avg * count + days_since) / (count + 1)) | round(1) }}
+        {% endif %}
+  - action: input_datetime.set_datetime
+    target:
+      entity_id: input_datetime.salt_last_refill_date
+    data:
+      datetime: "{{ now().strftime('%Y-%m-%d %H:%M:%S') }}"
+  - action: input_number.increment
+    target:
+      entity_id: input_number.salt_refill_count
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      title: Salt Refilled
+      message: >
+        Refill #{{ states('input_number.salt_refill_count') | int + 1 }} logged.
+        Average interval: {{ states('input_number.salt_average_days') }} days.
+        Next refill estimated in {{ states('input_number.salt_average_days') }} days.
+mode: single
